@@ -1,3 +1,14 @@
+## 1.0.4
+
+* Android: the native library is now built from unmodified Tailcat sources.
+  Android hides the network interfaces from apps, and this package used to
+  patch in a replacement so that connections could go direct instead of staying
+  relayed. Tailscale's own fallback now covers this, so the patch is gone.
+* The Tailcat version is the same as in 1.0.3
+  ([`99a157626aa2`](https://github.com/tailscale/tailcat/commit/99a157626aa205966c71d416d581069b551a178e)),
+  and nothing changes on the other platforms.
+* No API changes.
+
 ## 1.0.3
 
 * The native library is built from Tailcat's main branch at
