@@ -124,18 +124,17 @@ are copies of upstream's. Then:
 1. Review `git diff native/`. If `tailcat.h` changed, regenerate the bindings
    and adjust `lib/src/bindings/native_api.dart`.
 2. Run `dart test` with `"native": "source"`, then the smoke app on Android
-   and iOS.
-3. Check whether `native/patches/android_ifaces.go` is still needed: build
-   without it and see whether the Android smoke test still fails or reports a
-   relayed path. Remove the patch as soon as it passes with a direct path.
-4. Cut a native release.
+   and iOS. On Android, check that it reports a direct path: a relayed one can
+   mean that Tailscale's `feature/androidbin`, which stands in for the network
+   interfaces Android hides from apps, has stopped working.
+3. Cut a native release.
 
 ## Cutting a native release
 
 A new native release is needed when the shared library would change: a new
-upstream commit, a change to `native/patches/` or `native/build-tags.txt`, or
-a change to the build plan in `lib/src/hook/go_build.dart`. Pure Dart changes
-reuse the pinned release.
+upstream commit, a change to `native/build-tags.txt`, or a change to the build
+plan in `lib/src/hook/go_build.dart`. Pure Dart changes reuse the pinned
+release.
 
 1. Start the **Native release** workflow from the Actions tab with a build
    number: 1 for the first release of an upstream commit, 2 for the next one
@@ -177,7 +176,7 @@ publishing from the protected `pub.dev` environment.
 | `lib/libtailcat.dart` | The public API. |
 | `lib/src/` | `client.dart`, `server.dart` and the model types; `io/` (sockets and listeners); `runtime/` (helper isolates, tokens, the handle tree, errors); `bindings/` (generated bindings and the typed wrapper around them); `hook/` (the build hook's logic). |
 | `hook/build.dart` | The build hook's entry point. |
-| `native/` | `UPSTREAM` (the pinned commit), copies of upstream's header, build tags and license, and `patches/`. |
+| `native/` | `UPSTREAM` (the pinned commit), and copies of upstream's header, build tags and license. |
 | `tool/` | `build_native.dart`, `update_manifest.dart`, `sync_upstream.dart`, `smoke_test.dart`, `testrelay/` (Go), `smoke_app/` (Flutter), `ffigen/`, `ci/`. |
 | `test/` | See above. |
 | `example/` | `README.md` (the index, and pub.dev's Example tab), `pipe/` (Dart) and `tin_can/` (Flutter), each a package of its own. |

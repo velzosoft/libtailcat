@@ -139,7 +139,6 @@ final class NativeLibraryResolver {
       final sourceDir = await _sourceDirectory(pin);
       final (iosSdk, macosSdk) = await _builder.sdkPathsFor(target);
       final buildTags = packageRoot.resolve(buildTagsPath);
-      final androidPatch = packageRoot.resolve(androidPatchPath);
       final plan = GoBuildPlan.forTarget(
         target,
         sourceDir: sourceDir,
@@ -150,7 +149,6 @@ final class NativeLibraryResolver {
         cCompiler: cCompiler,
         iosSdkPath: iosSdk,
         macosSdkPath: macosSdk,
-        androidPatch: androidPatch,
       );
       final file = await _builder.build(plan);
       return ResolvedLibrary(
@@ -159,7 +157,6 @@ final class NativeLibraryResolver {
         dependencies: [
           packageRoot.resolve(upstreamPinPath),
           buildTags,
-          if (plan.patches.isNotEmpty) androidPatch,
           // A checkout the developer edits; a fetched one never changes.
           if (config.sourceDir != null) ...[
             sourceDir.resolve('cmd/libtailcat/main.go'),

@@ -198,7 +198,7 @@ jobs:
           {
             echo "Prebuilt libtailcat libraries for the Dart package \`libtailcat\`."
             echo
-            echo "* Built from tailscale/tailcat@${{ needs.plan.outputs.commit }} with Go ${{ needs.plan.outputs.go }}; \`BUILD_INFO.json\` lists the patches of each library."
+            echo "* Built from tailscale/tailcat@${{ needs.plan.outputs.commit }} with Go ${{ needs.plan.outputs.go }}; \`BUILD_INFO.json\` records the source and toolchain of each library."
             echo "* macOS 13+, iOS 13+ (device and simulator), Android API 24+ (16 KB pages), Linux glibc 2.28+, Windows x64."
             echo "* Verify with \`sha256sum -c SHA256SUMS\` and \`gh attestation verify <file> --repo $GITHUB_REPOSITORY\`. The package's build hook pins these digests in \`lib/src/hook/native_manifest.dart\`."
           } > RELEASE_NOTES.md

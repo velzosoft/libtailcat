@@ -1,7 +1,6 @@
 // Copyright (c) 2026 the libtailcat Dart package authors.
 // SPDX-License-Identifier: BSD-3-Clause
 
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:code_assets/code_assets.dart';
@@ -11,13 +10,6 @@ import 'process.dart';
 
 /// Go package of the C ABI inside the upstream checkout.
 const libtailcatPackage = './cmd/libtailcat';
-
-/// Go file overlaid into [libtailcatPackage] on Android to give netmon an
-/// interface source, which cgo Android builds of upstream lack.
-const androidPatchPath = 'native/patches/android_ifaces.go';
-
-/// The patch's file name inside the upstream package.
-const androidPatchOverlayName = 'zz_libtailcat_dart_android_ifaces.go';
 
 /// A helper file a plan needs on disk before its steps run.
 typedef PlanFile = ({Uri path, String contents, bool executable});
@@ -60,12 +52,11 @@ final class GoBuildPlan {
     required this.steps,
     required this.outputFile,
     this.extraFiles = const [],
-    this.patches = const [],
   });
 
-  /// [cCompiler] is required on Android, [iosSdkPath] on iOS and
-  /// [androidPatch] on Android. [macosSdkPath] becomes `-isysroot`, which
-  /// Xcode build phases need: their filtered environment has no `SDKROOT`.
+  /// [cCompiler] is required on Android and [iosSdkPath] on iOS.
+  /// [macosSdkPath] becomes `-isysroot`, which Xcode build phases need: their
+  /// filtered environment has no `SDKROOT`.
   factory GoBuildPlan.forTarget(
     NativeTarget target, {
     required Uri sourceDir,
@@ -76,7 +67,6 @@ final class GoBuildPlan {
     CCompilerConfig? cCompiler,
     String? iosSdkPath,
     String? macosSdkPath,
-    Uri? androidPatch,
   }) {
     if (!target.isSupported) {
       throw UnsupportedError(target.unsupportedReason);
@@ -98,14 +88,12 @@ final class GoBuildPlan {
       required String mode,
       required String output,
       String ldflags = '-s -w -buildid=',
-      List<String> extra = const [],
     }) => [
       'build',
       '-trimpath',
       '-buildvcs=false',
       '-tags',
       buildTags.trim(),
-      ...extra,
       '-ldflags',
       ldflags,
       '-buildmode=$mode',
@@ -184,12 +172,6 @@ final class GoBuildPlan {
             'provide one (input.config.code.cCompiler)',
           );
         }
-        final patch = androidPatch;
-        if (patch == null) {
-          throw StateError(
-            'Android builds need $androidPatchPath from this package',
-          );
-        }
         // Flutter passes the NDK's generic clang, which targets the host
         // without --target (harmless if [cc] is a per-API wrapper).
         final api = target.effectiveAndroidApi;
@@ -200,33 +182,15 @@ final class GoBuildPlan {
           _ => throw UnsupportedError(target.unsupportedReason),
         };
         final targetFlag = '--target=$triple$api';
-        // -overlay compiles the patch in without touching the checkout.
-        final overlayFile = outputDir.resolve('overlay-android.json');
-        final overlayJson = jsonEncode({
-          'Replace': {
-            sourceDir
-                .resolve('cmd/libtailcat/$androidPatchOverlayName')
-                .toFilePath(): patch
-                .toFilePath(),
-          },
-        });
         return GoBuildPlan._(
           target: target,
           outputFile: Uri.file(out),
-          patches: [androidPatchPath],
-          extraFiles: [
-            (path: overlayFile, contents: overlayJson, executable: false),
-          ],
           steps: [
             ProcessStep(
               description:
                   'go build (c-shared, Android ${target.goarch}, API $api)',
               executable: goExecutable,
-              arguments: goBuild(
-                mode: 'c-shared',
-                output: out,
-                extra: ['-overlay', overlayFile.toFilePath()],
-              ),
+              arguments: goBuild(mode: 'c-shared', output: out),
               environment: {
                 ...env,
                 'CC': cc,
@@ -332,9 +296,6 @@ final class GoBuildPlan {
 
   /// Helper files to write before running the steps.
   final List<PlanFile> extraFiles;
-
-  /// Package-relative paths of the Go patches compiled into the library.
-  final List<String> patches;
 }
 
 /// Runs [GoBuildPlan]s and prepares their inputs (toolchain, SDK paths).
