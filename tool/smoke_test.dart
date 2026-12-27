@@ -77,6 +77,7 @@ Future<String> _runOnAndroid(String device, _Options options) async {
     '-r',
     '${_app.path}build/app/outputs/flutter-apk/app-debug.apk',
   ]);
+  final keepAwake = await _keepAwake(device);
   await _adb(device, ['logcat', '-c']);
   await _adb(device, ['shell', 'am', 'force-stop', _androidPackage]);
   await _adb(device, [
@@ -99,7 +100,20 @@ Future<String> _runOnAndroid(String device, _Options options) async {
     return await _verdict(_lines(logcat.stdout));
   } finally {
     logcat.kill();
+    keepAwake.cancel();
   }
+}
+
+/// Wakes and unlocks [device], and keeps doing so until the timer is
+/// cancelled. Android cuts an app's network about 5 seconds after the screen
+/// goes off, which looks like a library bug. A PIN has to be entered by hand.
+Future<Timer> _keepAwake(String device) async {
+  const wake = ['shell', 'input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard'];
+  await _adb(device, wake);
+  return Timer.periodic(
+    const Duration(seconds: 3),
+    (_) => Process.run(_adbPath, ['-s', device, ...wake]),
+  );
 }
 
 Future<String> _runOnSimulator(String device, _Options options) async {
@@ -147,6 +161,9 @@ Future<String> _runOnSimulator(String device, _Options options) async {
 }
 
 Future<String> _runWithHotRestart(String device, _Options options) async {
+  final keepAwake = options.platform == 'android'
+      ? await _keepAwake(device)
+      : null;
   final flutter = await Process.start('flutter', [
     'run',
     '-d',
@@ -181,6 +198,7 @@ Future<String> _runWithHotRestart(String device, _Options options) async {
     return 'PASS twice; hot restart took about ${restart.inMilliseconds} ms '
         '(first run: ${first.substring(5)})';
   } finally {
+    keepAwake?.cancel();
     flutter.stdin.write('q');
     await flutter.stdin.flush().catchError((Object _) {});
     await flutter.exitCode.timeout(

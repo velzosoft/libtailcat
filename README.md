@@ -212,6 +212,11 @@ final server = await TailcatServer.start(TailcatServerConfig(region: {
 Each ABI you ship carries its own copy of the library. Build per-ABI APKs
 (`flutter build apk --split-per-abi`) or an app bundle to keep downloads small.
 
+Recent Android versions cut an app's network a few seconds after it leaves the
+foreground, which includes the screen turning off. The tunnel then stalls, and
+calls that wait for the network time out. An app that must stay connected needs
+a [foreground service](https://developer.android.com/develop/background-work/services/fgs).
+
 **iOS.** A direct path to a peer on the same network counts as local network
 access, so add `NSLocalNetworkUsageDescription` to `Info.plist`. iOS suspends
 apps in the background, and a suspended app's tunnel stops with it.
