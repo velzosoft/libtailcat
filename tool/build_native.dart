@@ -57,7 +57,6 @@ Future<void> main(List<String> args) async {
           : CCompilerConfig(compiler: cc, linker: cc, archiver: cc),
       iosSdkPath: iosSdkPath,
       macosSdkPath: macosSdkPath,
-      androidPatch: packageRoot.resolve(androidPatchPath),
     );
     final built = await builder.build(plan);
     final artifact = File.fromUri(outDir.resolve(target.artifactFileName));
@@ -69,7 +68,6 @@ Future<void> main(List<String> args) async {
         'sha256': digest,
         'upstream': {'repository': pin.repository, 'commit': pin.commit},
         'go': goVersion,
-        'patches': plan.patches,
       })}\n',
     );
     stdout.writeln('$digest  ${target.artifactFileName}');

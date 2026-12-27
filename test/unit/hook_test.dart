@@ -121,7 +121,6 @@ void main() {
       CCompilerConfig? cCompiler,
       String? iosSdkPath,
       String? macosSdkPath,
-      Uri? androidPatch,
     }) => GoBuildPlan.forTarget(
       target,
       sourceDir: source,
@@ -131,7 +130,6 @@ void main() {
       cCompiler: cCompiler,
       iosSdkPath: iosSdkPath,
       macosSdkPath: macosSdkPath,
-      androidPatch: androidPatch,
     );
 
     final ndk = CCompilerConfig(
@@ -189,11 +187,11 @@ void main() {
       );
     });
 
-    test('Android compiles the patch in and aligns to 16 KB pages', () {
-      final patch = Uri.file('/pkg/native/patches/android_ifaces.go');
-      final built = plan(_androidArm64, cCompiler: ndk, androidPatch: patch);
+    test('Android builds upstream unmodified and aligns to 16 KB pages', () {
+      final built = plan(_androidArm64, cCompiler: ndk);
       final step = built.steps.single;
-      expect(built.patches, [androidPatchPath]);
+      expect(step.arguments, isNot(contains('-overlay')));
+      expect(built.extraFiles, isEmpty);
       expect(step.environment['CC'], _filePath('/ndk/bin/clang'));
       expect(
         step.environment['CGO_CFLAGS'],
@@ -206,39 +204,15 @@ void main() {
           contains('-Wl,-soname,libtailcat.so'),
         ),
       );
-      expect(
-        step.arguments,
-        containsAllInOrder([
-          '-overlay',
-          _filePath('/out/overlay-android.json'),
-        ]),
-      );
-
-      final overlay = built.extraFiles.single;
-      expect(overlay.path.path, '/out/overlay-android.json');
-      expect(jsonDecode(overlay.contents), {
-        'Replace': {
-          _filePath('/src/tailcat/cmd/libtailcat/$androidPatchOverlayName'):
-              _filePath(patch.path),
-        },
-      });
     });
 
-    test('Android cannot be planned without the NDK or the patch', () {
-      expect(
-        () => plan(_androidArm64, androidPatch: Uri.file('/p.go')),
-        throwsStateError,
-      );
-      expect(() => plan(_androidArm64, cCompiler: ndk), throwsStateError);
+    test('Android cannot be planned without the NDK', () {
+      expect(() => plan(_androidArm64), throwsStateError);
     });
 
     test('Android 32-bit ARM targets ARMv7', () {
       const arm = NativeTarget(os: OS.android, architecture: Architecture.arm);
-      final env = plan(
-        arm,
-        cCompiler: ndk,
-        androidPatch: Uri.file('/p.go'),
-      ).steps.single.environment;
+      final env = plan(arm, cCompiler: ndk).steps.single.environment;
       expect(env['GOARM'], '7');
       expect(env['CGO_CFLAGS'], '--target=armv7a-linux-androideabi24');
     });
@@ -352,7 +326,6 @@ abi: 1
         'native/tailcat.h',
         buildTagsPath,
         'native/LICENSE.upstream',
-        androidPatchPath,
       ]) {
         expect(
           File.fromUri(root.resolve(path)).existsSync(),
