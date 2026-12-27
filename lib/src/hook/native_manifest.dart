@@ -5,7 +5,7 @@
 library;
 
 /// `native-<commit>-<n>`; empty until a native release is pinned.
-const nativeReleaseTag = 'native-99a157626aa2-1';
+const nativeReleaseTag = 'native-99a157626aa2-2';
 
 /// Base URL of GitHub release downloads.
 const nativeReleaseBaseUrl =
@@ -30,11 +30,11 @@ const nativeArtifacts = <String, String>{
   'libtailcat-windows-x64.dll':
       'd34e045c1196d56763e3fa51095a6d81e8a5d6b85611332d4b2add3cc4fb6479',
   'libtailcat-android-arm64.so':
-      '081db3e5aa50d31297665bb0936b13b5a73fa65e9969a68a5828785e86488a02',
+      '21301260681013f4e846ac695bbdb5c496ceec9088c8d96fccb3c30bf97af993',
   'libtailcat-android-x64.so':
-      'e998b4b8773c596ac107289f1de3b61417dbbcfa183718c72e05c6b8c1d2b61c',
+      'f9bdfc90722b763ba3668bc5099ad1aef607b0a793948ebdfd50cf9c1c761a70',
   'libtailcat-android-arm.so':
-      '3bd75d6a5281f105293bb4d6efb4a68d9bacefc2c093b3f11f06edf514776447',
+      '393e66697d24ae2cb2f2f21aaf6929d05d1b09033f60d95cb7701571f3cf7648',
 };
 
 /// The prebuilt artifacts of one native release.
