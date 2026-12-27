@@ -1,6 +1,6 @@
 # The single upstream pin; the other files in native/ are copies from it.
 # Change it with `dart run tool/sync_upstream.dart <commit>`.
 repository: https://github.com/tailscale/tailcat
-commit: b9491c13c63925af4119aca70bd21b1691ff3d5b
+commit: 99a157626aa205966c71d416d581069b551a178e
 go: 1.27.4
 abi: 1
