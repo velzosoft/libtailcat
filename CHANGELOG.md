@@ -1,3 +1,26 @@
+## 1.0.3
+
+* The native library is built from Tailcat's main branch at
+  [`99a157626aa2`](https://github.com/tailscale/tailcat/commit/99a157626aa205966c71d416d581069b551a178e),
+  [12 commits after v0.8.0](https://github.com/tailscale/tailcat/compare/b9491c13c63925af4119aca70bd21b1691ff3d5b...99a157626aa205966c71d416d581069b551a178e),
+  for fixes that are not in a tagged Tailcat release yet. It still uses
+  Go 1.27.4, and the C ABI is unchanged.
+* A client that restarted with the same `privateKey` could take about
+  5 seconds to reconnect. Fixed when both the client and the server use this
+  version; it still works with older ones, with the old delay.
+* A long-running server kept about 16 KB for every client it had ever seen.
+  It now sets aside clients that have had no connection for 15 minutes and
+  takes them back when they return.
+* On a server with thousands of recent clients, new connections could fail
+  because each new client made the server send a message to all the others.
+  The server also does less work per packet when it has many clients.
+* Behavior change: a server checks its allowlist again when a client it set
+  aside returns. A client that connected before the first key was added with
+  `TailcatServer.allowClient`, and is not on the list, is now refused at that
+  point; before, it stayed admitted until the server closed.
+* Updated Tailscale, wireguard-go, gVisor and Go cryptography libraries.
+* No API changes.
+
 ## 1.0.2
 
 * The native library is built from [Tailcat v0.8.0](https://github.com/tailscale/tailcat/releases/tag/v0.8.0)

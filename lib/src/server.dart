@@ -117,7 +117,8 @@ final class TailcatServer {
   }
 
   /// Adds [publicKey] to the allowlist; the first key restricts new clients
-  /// to listed ones. Keys can't be removed; connected clients stay.
+  /// to listed ones. Keys can't be removed. Unlisted clients that are already
+  /// connected stay until they have had no connection for about 15 minutes.
   ///
   /// Throws [TailcatArgumentException] when the key is malformed.
   Future<void> allowClient(String publicKey, {Duration? timeout}) async =>
